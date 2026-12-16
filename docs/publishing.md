@@ -15,21 +15,26 @@ Every release should pass the checks listed below:
 
 ---
 
-## Filling in the registry name
+## Authentication
 
-The MCP Registry verifies that the publisher owns the server's name. With GitHub login, the name must start with `io.github.<github-username>/`. The repository ships with a placeholder that the publisher replaces in three places:
+Keel publishes as `io.github.shaungt1/keel`. The release workflow uses GitHub OIDC to prove control of that namespace. It needs the workflow permission `id-token: write`, but it needs no MCP Registry token, GitHub personal access token, DNS record or DNS private key.
 
-1. `mcpName` in `package.json`: `io.github.REPLACE-WITH-GITHUB-USERNAME/keel`.
-2. `name` in `server.json`: the same value, which must match `mcpName` exactly.
-3. `repository.url` in both files.
+The npm package also uses GitHub OIDC after its one-time bootstrap. On npm, configure the trusted publisher with these exact values:
 
-The registry also supports DNS-based verification, which allows a name under a domain the publisher controls.
+1. Provider: GitHub Actions.
+2. Organization or user: `shaungt1`.
+3. Repository: `keel`.
+4. Workflow filename: `publish-mcp.yml`.
+5. Environment: leave blank.
+6. Allowed action: `npm publish`.
+
+The workflow uses a GitHub-hosted runner, Node.js 24 and an OIDC-capable npm CLI. No long-lived npm token is stored in GitHub.
 
 ---
 
-## Publishing the npm package
+## One-time npm bootstrap
 
-Publishing to npm takes three commands:
+npm requires the package to exist before its trusted publisher can be configured. For the first release only, the package owner signs in locally and publishes it:
 
 ```bash
 npm run build
@@ -37,24 +42,32 @@ npm login
 npm publish --access public
 ```
 
-The `files` field in `package.json` limits the package to the built code, the skill, the assets, the docs, the README, the licence and `server.json`.
+Then configure the trusted publisher with the exact values above. New trusted-publisher configurations must complete their first successful OIDC publication within two days. The `files` field in `package.json` limits the package to the built code, the skill, the assets, the docs, the README, the licence and `server.json`.
 
 ---
 
-## Publishing the registry listing
+## Automated releases
 
-Install the official `mcp-publisher` command-line tool from the registry project's releases, or with Homebrew (`brew install mcp-publisher`). Then validate, log in and publish:
+The release metadata must use one version in `package.json`, `package-lock.json`, both version fields in `server.json`, and `CHANGELOG.md`. Validate it locally:
 
 ```bash
-mcp-publisher validate
-mcp-publisher login github
-mcp-publisher publish
+npm run release:check
+npm test
 ```
 
-The listing in `server.json` declares an npm package with stdio transport, and its description is at most 100 characters, which is the registry's limit. After publishing, the listing can be confirmed through the registry's search API:
+Commit and push the release, then create and push the matching version tag:
 
 ```bash
-curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.<github-username>/keel"
+git tag v0.2.1
+git push origin v0.2.1
+```
+
+`.github/workflows/publish-mcp.yml` validates the tag and metadata, tests and builds Keel, publishes the npm package with OIDC when the version is not already present, verifies the signed `mcp-publisher` download, publishes through MCP Registry GitHub OIDC, verifies the exact Registry version, and creates the GitHub release. Re-running the same tag is safe because already-published npm and MCP versions are detected and skipped.
+
+The listing in `server.json` declares an npm package with stdio transport, and its description is at most 100 characters, which is the Registry's limit. Confirm a release through the Registry API:
+
+```bash
+curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.shaungt1%2Fkeel"
 ```
 
 The registry is in preview, and its documentation notes that breaking changes or data resets may occur before general availability.
@@ -69,4 +82,4 @@ An MCP Bundle (MCPB) packages a local server together with its runtime as one `.
 
 ## Conclusion
 
-A release is one tested build published twice: once as the npm package that hosts run, and once as the registry listing that points to it. The registry name placeholder is the only part the publisher must fill in by hand.
+A release is one tested build published twice: once as the npm package that hosts run, and once as the Registry listing that points to it. The one-time npm bootstrap is the only manual publication; later version tags drive the complete release through short-lived OIDC credentials.

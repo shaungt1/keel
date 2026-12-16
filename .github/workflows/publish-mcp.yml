@@ -1,0 +1,147 @@
+name: Publish MCP
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish npm package and MCP listing
+    runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+      NPM_CLI_VERSION: 11.21.3
+      REGISTRY_URL: https://registry.modelcontextprotocol.io
+
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Install OIDC-capable npm CLI
+        run: npm install --global "npm@${NPM_CLI_VERSION}"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate tag and release metadata
+        run: npm run release:check -- "${GITHUB_REF_NAME}"
+
+      - name: Run tests and build package
+        run: npm test
+
+      - name: Inspect package contents
+        run: npm pack --dry-run
+
+      - name: Check npm publication state
+        id: npm-state
+        shell: bash
+        run: |
+          set -euo pipefail
+          package_name="$(node -p "require('./package.json').name")"
+          package_version="$(node -p "require('./package.json').version")"
+          if npm view "${package_name}@${package_version}" version --json >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "${package_name}@${package_version} already exists on npm; skipping npm publish."
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish package to npm with OIDC
+        if: steps.npm-state.outputs.published != 'true'
+        run: npm publish --access public
+
+      - name: Verify npm package
+        shell: bash
+        run: |
+          set -euo pipefail
+          package_name="$(node -p "require('./package.json').name")"
+          package_version="$(node -p "require('./package.json').version")"
+          published_version="$(npm view "${package_name}@${package_version}" version)"
+          test "$published_version" = "$package_version"
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Validate MCP Registry metadata
+        run: ./mcp-publisher validate
+
+      - name: Check MCP Registry publication state
+        id: mcp-state
+        shell: bash
+        run: |
+          set -euo pipefail
+          server_name="$(node -p "require('./server.json').name")"
+          server_version="$(node -p "require('./server.json').version")"
+          response="$(curl --fail --silent --show-error --get --data-urlencode "search=${server_name}" "${REGISTRY_URL}/v0.1/servers")"
+          if jq -e --arg name "$server_name" --arg version "$server_version" \
+            '.servers[]? | select(.server.name == $name and .server.version == $version)' \
+            >/dev/null <<<"$response"; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "${server_name}@${server_version} already exists in the MCP Registry; skipping publish."
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Authenticate to MCP Registry with GitHub OIDC
+        if: steps.mcp-state.outputs.published != 'true'
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish server to MCP Registry
+        if: steps.mcp-state.outputs.published != 'true'
+        run: ./mcp-publisher publish
+
+      - name: Verify MCP Registry listing
+        shell: bash
+        run: |
+          set -euo pipefail
+          server_name="$(node -p "require('./server.json').name")"
+          server_version="$(node -p "require('./server.json').version")"
+          response="$(curl --fail --silent --show-error --get --data-urlencode "search=${server_name}" "${REGISTRY_URL}/v0.1/servers")"
+          jq -e --arg name "$server_name" --arg version "$server_version" \
+            '.servers[]? | select(.server.name == $name and .server.version == $version)' \
+            >/dev/null <<<"$response"
+
+      - name: Create GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "GitHub release ${GITHUB_REF_NAME} already exists; skipping creation."
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "Keel ${GITHUB_REF_NAME#v}"

@@ -72,7 +72,7 @@ test("no outside model: no model SDKs, no sampling requests, no model settings",
 });
 
 test("the skill matches the code: catalogue reference generated, frontmatter name matches the folder", () => {
-  const ref = readFileSync("skills/keel/references/rule-catalogue.md", "utf8");
+  const ref = readFileSync("skills/keel/references/rule-catalogue.md", "utf8").replace(/\r\n/g, "\n");
   assert.ok(ref.includes(catalogueText()), "run npm run catalogue");
   const skill = readFileSync("skills/keel/SKILL.md", "utf8");
   assert.match(skill, /^---\nname: keel\ndescription: .+\n---/);

@@ -4,6 +4,18 @@ This file records each release of Keel, newest first.
 
 ---
 
+## 0.2.1
+
+This release adds the verified publication pipeline described below.
+
+1. Add tested GitHub Actions CI for the minimum and release Node.js versions.
+2. Add an OIDC release workflow for npm, the MCP Registry and GitHub Releases.
+3. Validate tag, package, Registry and changelog versions before publishing.
+4. Verify the signed `mcp-publisher` release before execution.
+5. Make release reruns idempotent and normalize repository line endings for clean Windows checkouts.
+
+---
+
 ## 0.2.0
 
 This release rebuilt Keel as a neuro-symbolic MCP server for everyday chat. The changes are listed below, and the reasons for each are in `docs/decisions.md`.
