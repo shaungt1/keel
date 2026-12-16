@@ -3,6 +3,7 @@ name: Publish MCP
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -32,6 +33,19 @@ jobs:
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
+      - name: Determine release tag
+        id: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          package_version="$(node -p "require('./package.json').version")"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            release_tag="$GITHUB_REF_NAME"
+          else
+            release_tag="v${package_version}"
+          fi
+          echo "tag=${release_tag}" >> "$GITHUB_OUTPUT"
+
       - name: Install OIDC-capable npm CLI
         run: npm install --global "npm@${NPM_CLI_VERSION}"
 
@@ -39,7 +53,7 @@ jobs:
         run: npm ci
 
       - name: Validate tag and release metadata
-        run: npm run release:check -- "${GITHUB_REF_NAME}"
+        run: npm run release:check -- "${{ steps.release.outputs.tag }}"
 
       - name: Run tests and build package
         run: npm test
@@ -54,7 +68,9 @@ jobs:
           set -euo pipefail
           package_name="$(node -p "require('./package.json').name")"
           package_version="$(node -p "require('./package.json').version")"
-          if npm view "${package_name}@${package_version}" version --json >/dev/null 2>&1; then
+          encoded_name="$(node -p "encodeURIComponent(require('./package.json').name)")"
+          package_url="https://registry.npmjs.org/${encoded_name}/${package_version}"
+          if curl --fail --silent --show-error "$package_url" >/dev/null 2>&1; then
             echo "published=true" >> "$GITHUB_OUTPUT"
             echo "${package_name}@${package_version} already exists on npm; skipping npm publish."
           else
@@ -73,8 +89,19 @@ jobs:
           set -euo pipefail
           package_name="$(node -p "require('./package.json').name")"
           package_version="$(node -p "require('./package.json').version")"
-          published_version="$(npm view "${package_name}@${package_version}" version)"
-          test "$published_version" = "$package_version"
+          encoded_name="$(node -p "encodeURIComponent(require('./package.json').name)")"
+          package_url="https://registry.npmjs.org/${encoded_name}/${package_version}"
+          for attempt in {1..18}; do
+            if response="$(curl --fail --silent --show-error "$package_url" 2>/dev/null)" && \
+              [[ "$(jq -r '.version' <<<"$response")" == "$package_version" ]]; then
+              echo "Verified ${package_name}@${package_version} on npm."
+              exit 0
+            fi
+            echo "Waiting for npm to expose ${package_name}@${package_version} (${attempt}/18)."
+            sleep 10
+          done
+          echo "npm did not expose ${package_name}@${package_version} within three minutes." >&2
+          exit 1
 
       - name: Install cosign
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
@@ -141,9 +168,11 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
         run: |
           set -euo pipefail
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "GitHub release ${GITHUB_REF_NAME} already exists; skipping creation."
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "GitHub release ${RELEASE_TAG} already exists; skipping creation."
           else
-            gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes --title "Keel ${GITHUB_REF_NAME#v}"
+            gh release create "$RELEASE_TAG" --verify-tag --generate-notes --title "Keel ${RELEASE_TAG#v}"
+          fi
