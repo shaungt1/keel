@@ -1,0 +1,75 @@
+{
+  "name": "keel-ai",
+  "version": "0.2.0",
+  "description": "Neuro-symbolic guardrails for everyday AI chat: an MCP server that checks AI output against your rules and a conversation knowledge graph.",
+  "mcpName": "io.github.shaungt1/keel",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "keel-ai": "dist/index.js",
+    "keel-ai-stop-hook": "dist/hooks/stop-hook.js",
+    "keel-ai-pretool-hook": "dist/hooks/pretool-hook.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "assets",
+    "docs",
+    "examples",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "server.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --import tsx --test test/*.test.ts",
+    "start": "node dist/index.js",
+    "catalogue": "npm run build && node scripts/gen-catalogue.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "neuro-symbolic",
+    "neurosymbolic-ai",
+    "guardrails",
+    "knowledge-graph",
+    "shacl",
+    "rdf",
+    "neo4j",
+    "validation",
+    "ai-safety"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shaungt1/keel.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "^2.1.2",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "@zazuko/env": "^3.0.6",
+    "ajv": "^8.20.0",
+    "better-sqlite3": "^13.2.0",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-gfm": "^3.1.0",
+    "micromark-extension-gfm": "^3.0.0",
+    "n3": "^2.13.12",
+    "neo4j-driver": "^6.3.2",
+    "rdf-validate-shacl": "^0.7.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/mdast": "^4.0.4",
+    "@types/n3": "^1.26.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

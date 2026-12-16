@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 128" width="520" height="128" role="img" aria-labelledby="t">
+  <title id="t">Keel: neuro-symbolic guardrails for AI chat</title>
+  <g>
+    <rect width="128" height="128" rx="28" fill="#0B2545"/>
+    <path d="M10 84 C 26 79, 38 89, 54 84 S 82 79, 98 84 S 114 88, 118 85" fill="none" stroke="#13A89E" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
+    <g stroke="#9FE3DC" stroke-width="2.2" stroke-linecap="round">
+      <line x1="64" y1="22" x2="64" y2="62"/><line x1="64" y1="22" x2="84" y2="56"/><line x1="64" y1="40" x2="84" y2="56"/><line x1="64" y1="40" x2="48" y2="54"/><line x1="48" y1="54" x2="64" y2="62"/>
+    </g>
+    <g fill="#13A89E" stroke="#0B2545" stroke-width="2"><circle cx="64" cy="22" r="5.5"/><circle cx="64" cy="40" r="5"/><circle cx="84" cy="56" r="5"/><circle cx="48" cy="54" r="4.5"/></g>
+    <path d="M16 62 H 98 L 114 52 Q 108 76 86 82 H 40 Q 22 77 16 62 Z" fill="#E8F1F2"/>
+    <path d="M56 82 H 74 L 67.5 110 Q 65 113 62.5 110 Z" fill="#13A89E"/>
+  </g>
+  <text x="152" y="74" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="58" font-weight="700" fill="#0B2545" letter-spacing="1">Keel</text>
+  <text x="154" y="102" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16.5" font-weight="500" fill="#13A89E">neuro-symbolic guardrails for AI chat</text>
+</svg>

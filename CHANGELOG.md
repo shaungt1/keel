@@ -1,0 +1,22 @@
+# Changelog
+
+This file records each release of Keel, newest first.
+
+---
+
+## 0.2.0
+
+This release rebuilt Keel as a neuro-symbolic MCP server for everyday chat. The changes are listed below, and the reasons for each are in `docs/decisions.md`.
+
+1. One tool, `keel`, with the actions start, check, record, recall, rules and status, replacing ten document-centred tools.
+2. Outputs are text replies and artifacts of any format, replacing structured documents.
+3. A conversation knowledge graph of corrections, decisions, terms, questions and claims, validated with SHACL, with built-in, Neo4j and adapter backends.
+4. No outside model calls. Review is grounded review by the conversation's own model, and rule drafting is done by that model, replacing the outside judge and the outside rule compiler.
+5. Rule approval by the user through an MCP elicitation form, with a terminal fallback.
+6. Version 2 of the MCP TypeScript SDK, serving the 2026-07-28 protocol revision and 2025-era hosts.
+7. Server instructions, a skill served over the Skills extension, and the `keel_setup` prompt.
+8. Self-initialization of the home folder, settings, key, database and graph.
+9. Receipts, a next-turn audit, and Claude Code Stop and PreToolUse hooks.
+10. Optional Streamable HTTP transport with a bearer token.
+11. Rate limiting.
+12. MIT License, the npm name `keel-ai`, and a registry listing in `server.json`.

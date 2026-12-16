@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.shaungt1/keel",
+  "title": "Keel",
+  "description": "Neuro-symbolic guardrails for AI chat: checks output against approved rules and a knowledge graph.",
+  "repository": {
+    "url": "https://github.com/shaungt1/keel",
+    "source": "github"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "keel-ai",
+      "version": "0.2.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
