@@ -1,12 +1,58 @@
 <p align="center">
-  <img src="assets/keel-wordmark.svg" alt="Keel: neuro-symbolic guardrails for AI chat" width="520">
+  <img src="design/keel-ai-logo-2.jpeg" alt="Keel AI" width="520" />
 </p>
+
+<p align="center">
+  <b>Rules your AI actually follows.</b>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
+  <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-informational.svg" />
+  <img alt="Node 20 or newer" src="https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg" />
+  <a href="https://modelcontextprotocol.io"><img alt="MCP server" src="https://img.shields.io/badge/MCP-server-8A2BE2.svg" /></a>
+</p>
+
+<p align="center">
+  <a href="#at-a-glance">At a glance</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works-the-tool-loop">How it works</a> ·
+  <a href="#documentation">Docs</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
+
+---
 
 # Keel
 
 **Neuro-symbolic guardrails for everyday AI chat.** Keel is an open-source [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server that checks what an AI assistant is about to say or deliver against rules the user approved and against a knowledge graph of what the conversation has already settled. The assistant writes; Keel verifies with deterministic code, JSON Schemas and SHACL-validated graphs. Keel never calls a language model of its own.
 
 A keel is the spine along the bottom of a boat that keeps it upright and on course. Keel does the same job for an AI conversation. It keeps the assistant from drifting away from the user's rules and from repeating mistakes the user already corrected.
+
+---
+
+## At a glance
+
+AI models drift from the rules they are given, assume instead of asking, lose context and repeat mistakes already corrected. Keel turns your rules into checks that run in code on every output, instead of hints in a prompt that the model may or may not follow.
+
+```
+ You ── "rule" ──▶ AI model ── proposes ──▶ ┌──────────────────────────┐
+                      ▲                     │     KEEL (MCP server)    │
+                      │                     │                          │
+                      │                     │  Rules ───▶ Schemas      │
+                      │                     │  Memory ──▶ Graph (SHACL)│
+                      │                     └────────────┬─────────────┘
+                      │                                  │
+ You ◀── approve ─────┼──────────────────────────────────┘  (only you can
+                      │                                      turn rules on)
+                      │
+   draft output ──────┴──▶ keel check ──┬── passed ──▶ receipt ──▶ delivered
+                                        ├── failed ──▶ exact fix ──▶ revise ─┐
+                                        ├── review ──▶ quote proof ──────────┤
+                                        └── stuck  ──▶ ask the user          │
+                                              ▲                              │
+                                              └──────────────────────────────┘
+```
 
 ---
 
@@ -27,6 +73,13 @@ Everything Keel stores (rules, memory, receipts) lives in one folder on the user
 ## How it works: the tool loop
 
 Keel is an ordinary MCP tool, in the same way a weather tool is. The host app (Claude Code, Claude Desktop, VS Code, Cursor or another MCP client) starts Keel and lists its tool for the model. When the model calls the tool, the host runs the call, adds the result to the conversation and calls the model again. The diagram below traces one reply through that loop.
+
+<p align="center">
+  <img src="design/keel-sequence-dia.png" alt="Sequence diagram: the user, the host app, the AI model and Keel exchange a message, a recall, a failed check, a revised check that passes with a receipt, and the final reply" width="760" />
+</p>
+
+<details>
+<summary>Same diagram as Mermaid source (editable, renders on GitHub)</summary>
 
 ```mermaid
 sequenceDiagram
@@ -53,6 +106,8 @@ sequenceDiagram
     Model->>Host: final reply, exactly the passed draft
     Host->>User: reply
 ```
+
+</details>
 
 The diagram shows that the same model drafts, reads Keel's findings, and revises. The symbolic side (rules, schemas, graph constraints, quote verification, receipts) is Keel's code, and the neural side (writing, translating a user's wish into a rule, answering review questions) is the model the user is already talking to. That division is what makes Keel neuro-symbolic without a second model.
 
@@ -158,6 +213,20 @@ The `docs` folder explains Keel completely, for users and for contributors. Each
 11. **Sources** (`docs/sources.md`): every specification and document Keel's design relies on.
 
 Contributors should start with **Contributing to Keel** (`CONTRIBUTING.md`).
+
+---
+
+## Contributing
+
+Keel is open source and welcomes contributors. Read [CONTRIBUTING.md](CONTRIBUTING.md), then open an issue or a pull request. Good places to start are the rule catalogue (`src/methods/rules/catalogue.ts`), the extraction checks (`src/methods/extraction/checks.ts`) and the tests in `test/`.
+
+### Directions we want to explore
+
+These are research ideas, not shipped features:
+
+1. Small decision models (for example Fastino) to help Keel make decisions.
+2. Small internal knowledge graphs that carry context between sessions.
+3. Hardening for browser chat models and local models, beyond coding agents.
 
 ---
 
