@@ -159,10 +159,19 @@ jobs:
           set -euo pipefail
           server_name="$(node -p "require('./server.json').name")"
           server_version="$(node -p "require('./server.json').version")"
-          response="$(curl --fail --silent --show-error --get --data-urlencode "search=${server_name}" "${REGISTRY_URL}/v0.1/servers")"
-          jq -e --arg name "$server_name" --arg version "$server_version" \
-            '.servers[]? | select(.server.name == $name and .server.version == $version)' \
-            >/dev/null <<<"$response"
+          for attempt in {1..18}; do
+            if response="$(curl --fail --silent --show-error --get --data-urlencode "search=${server_name}" "${REGISTRY_URL}/v0.1/servers")" && \
+              jq -e --arg name "$server_name" --arg version "$server_version" \
+                '.servers[]? | select(.server.name == $name and .server.version == $version)' \
+                >/dev/null <<<"$response"; then
+              echo "Verified ${server_name}@${server_version} in the MCP Registry."
+              exit 0
+            fi
+            echo "Waiting for the MCP Registry to expose ${server_name}@${server_version} (${attempt}/18)."
+            sleep 10
+          done
+          echo "The MCP Registry did not expose ${server_name}@${server_version} within three minutes." >&2
+          exit 1
 
       - name: Create GitHub release
         shell: bash
