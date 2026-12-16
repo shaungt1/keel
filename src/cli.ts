@@ -75,8 +75,8 @@ export async function runCli(args: string[]): Promise<number> {
       JSON.stringify(
         {
           hooks: {
-            PreToolUse: [{ matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell", hooks: [{ type: "command", command: "npx -y -p keel-ai keel-ai-pretool-hook" }] }],
-            Stop: [{ hooks: [{ type: "command", command: "npx -y -p keel-ai keel-ai-stop-hook" }] }],
+            PreToolUse: [{ matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell", hooks: [{ type: "command", command: "npx -y -p @shaungt1/keel-ai keel-ai-pretool-hook" }] }],
+            Stop: [{ hooks: [{ type: "command", command: "npx -y -p @shaungt1/keel-ai keel-ai-stop-hook" }] }],
           },
         },
         null,

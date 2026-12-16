@@ -1,6 +1,6 @@
 {
-  "name": "keel-ai",
-  "version": "0.2.1",
+  "name": "@shaungt1/keel-ai",
+  "version": "0.2.2",
   "description": "Neuro-symbolic guardrails for everyday AI chat: an MCP server that checks AI output against your rules and a conversation knowledge graph.",
   "mcpName": "io.github.shaungt1/keel",
   "license": "MIT",
@@ -45,7 +45,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/shaungt1/keel.git"
+    "url": "git+https://github.com/shaungt1/keel.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "engines": {
     "node": ">=22"

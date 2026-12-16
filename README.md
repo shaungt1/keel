@@ -133,12 +133,12 @@ Each box in the second diagram is one of the methods named in the table further 
 
 ## Quick start
 
-Keel needs Node.js 22 or newer. The npm package is `keel-ai`, and running `keel-ai` with no arguments starts the MCP server on stdio. The snippets below register it with common hosts; each uses `npx`, which downloads and runs the package.
+Keel needs Node.js 22 or newer. The npm package is `@shaungt1/keel-ai`, and running `keel-ai` with no arguments starts the MCP server on stdio. The snippets below register it with common hosts; each uses `npx`, which downloads and runs the package.
 
 **Claude Code** (from a terminal in your project):
 
 ```bash
-claude mcp add --transport stdio keel -- npx -y keel-ai
+claude mcp add --transport stdio keel -- npx -y @shaungt1/keel-ai
 ```
 
 **Claude Desktop** (Settings, Developer, Edit Config; the file is `claude_desktop_config.json`):
@@ -146,7 +146,7 @@ claude mcp add --transport stdio keel -- npx -y keel-ai
 ```json
 {
   "mcpServers": {
-    "keel": { "command": "npx", "args": ["-y", "keel-ai"] }
+    "keel": { "command": "npx", "args": ["-y", "@shaungt1/keel-ai"] }
   }
 }
 ```
@@ -156,7 +156,7 @@ claude mcp add --transport stdio keel -- npx -y keel-ai
 ```json
 {
   "servers": {
-    "keel": { "type": "stdio", "command": "npx", "args": ["-y", "keel-ai"] }
+    "keel": { "type": "stdio", "command": "npx", "args": ["-y", "@shaungt1/keel-ai"] }
   }
 }
 ```
@@ -166,12 +166,12 @@ claude mcp add --transport stdio keel -- npx -y keel-ai
 ```json
 {
   "mcpServers": {
-    "keel": { "command": "npx", "args": ["-y", "keel-ai"] }
+    "keel": { "command": "npx", "args": ["-y", "@shaungt1/keel-ai"] }
   }
 }
 ```
 
-**Hosts that connect by URL** can use Keel's Streamable HTTP mode. Run `npx -y keel-ai http` and point the host at `http://127.0.0.1:8787/mcp`, sending the header `Authorization: Bearer <token>`, where the token is in the file `http-token` in Keel's home folder.
+**Hosts that connect by URL** can use Keel's Streamable HTTP mode. Run `npx -y @shaungt1/keel-ai http` and point the host at `http://127.0.0.1:8787/mcp`, sending the header `Authorization: Bearer <token>`, where the token is in the file `http-token` in Keel's home folder.
 
 Once Keel is connected, start the prompt `keel_setup` from your host's prompt or command menu where it offers one, or simply ask the assistant to set Keel up for your project. Installation, every setting, the Claude Code hooks and troubleshooting are covered in the document **Installing and Configuring Keel** (`docs/installation.md`).
 

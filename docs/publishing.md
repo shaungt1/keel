@@ -52,8 +52,8 @@ npm test
 Commit and push the release, then create and push the matching version tag:
 
 ```bash
-git tag v0.2.1
-git push origin v0.2.1
+git tag v0.2.2
+git push origin v0.2.2
 ```
 
 `.github/workflows/publish-mcp.yml` validates the tag and metadata, tests and builds Keel, publishes the npm package with OIDC when the version is not already present, verifies the signed `mcp-publisher` download, publishes through MCP Registry GitHub OIDC, verifies the exact Registry version, and creates the GitHub release. Re-running the same tag is safe because already-published npm and MCP versions are detected and skipped.

@@ -1,5 +1,5 @@
 {
   "mcpServers": {
-    "keel": { "type": "stdio", "command": "npx", "args": ["-y", "keel-ai"] }
+    "keel": { "type": "stdio", "command": "npx", "args": ["-y", "@shaungt1/keel-ai"] }
   }
 }

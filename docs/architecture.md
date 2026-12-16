@@ -64,7 +64,7 @@ Sampling, in which a server asks the host's model to generate text, is deprecate
 
 ## Keel's parts
 
-Keel is one program, published as the npm package `keel-ai`, with the parts described below. Every part runs on the user's computer, except that the optional Neo4j backend runs wherever the user operates their Neo4j database.
+Keel is one program, published as the npm package `@shaungt1/keel-ai`, with the parts described below. Every part runs on the user's computer, except that the optional Neo4j backend runs wherever the user operates their Neo4j database.
 
 ### The server
 

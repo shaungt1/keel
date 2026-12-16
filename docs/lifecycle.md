@@ -6,10 +6,10 @@ This document follows Keel from installation to a delivered, receipted reply, on
 
 ## Stage one: installation and first start
 
-This stage is triggered when a person registers Keel with a host, for example with `claude mcp add --transport stdio keel -- npx -y keel-ai`.
+This stage is triggered when a person registers Keel with a host, for example with `claude mcp add --transport stdio keel -- npx -y @shaungt1/keel-ai`.
 
 1. The host saves a server entry naming the command that starts Keel.
-2. When the host next starts, it runs that command. `npx` downloads the `keel-ai` package if needed and runs `keel-ai` with no arguments, which starts the MCP server on stdio.
+2. When the host next starts, it runs that command. `npx` downloads the `@shaungt1/keel-ai` package if needed and runs `keel-ai` with no arguments, which starts the MCP server on stdio.
 3. Keel resolves its home folder: the `KEEL_HOME` environment variable, or `.keel` in the user's home folder.
 4. Self-initialization creates the folder if it is missing and writes `settings.json` with defaults. It also writes `secret.key`, 32 random bytes readable only by the user where the operating system supports file permissions.
 5. Keel opens the ledger, `keel.db`, a SQLite database, and creates its tables if they are missing.
@@ -24,7 +24,7 @@ sequenceDiagram
     participant Host
     participant Keel as keel-ai process
     participant Home as KEEL_HOME folder
-    Host->>Keel: start "npx -y keel-ai"
+    Host->>Keel: start "npx -y @shaungt1/keel-ai"
     Keel->>Home: create folder, settings.json, secret.key (if missing)
     Keel->>Home: open keel.db, create tables, seed core rules
     Keel->>Home: open graph backend, create its tables or constraints
@@ -117,7 +117,7 @@ This stage is triggered when the model calls `rules` with `op: "approve"` while 
 4. The host shows the form to the user and repeats the tool call with the user's answer.
 5. Keel verifies the signed state. If the waiting list changed in the meantime, it shows the form again with the current list.
 6. If the user closed the form, the changes stay waiting. "Later" leaves them waiting. "Approve" turns new rules on and retirements into retired rules. "Reject" discards new rules and keeps retiring rules enforced.
-7. If the client cannot show forms, Keel returns the terminal command for the user to run: `npx -y keel-ai approve --space <space>`, or `reject`.
+7. If the client cannot show forms, Keel returns the terminal command for the user to run: `npx -y @shaungt1/keel-ai approve --space <space>`, or `reject`.
 
 The diagram below shows the form path.
 

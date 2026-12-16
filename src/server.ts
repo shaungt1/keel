@@ -124,7 +124,7 @@ async function approveRules(keel: Keel, secret: Buffer, args: KeelInput, ctx: Se
       status: "awaiting-user",
       session: session.id,
       summary: `This app cannot show Keel's approval form. Waiting for the user:\n${listing}`,
-      next: `Show the user these changes in plain words and ask them to run this in a terminal: npx -y keel-ai approve --space ${session.space}   (or: npx -y keel-ai reject --space ${session.space}). You cannot approve rules yourself.`,
+      next: `Show the user these changes in plain words and ask them to run this in a terminal: npx -y @shaungt1/keel-ai approve --space ${session.space}   (or: npx -y @shaungt1/keel-ai reject --space ${session.space}). You cannot approve rules yourself.`,
     });
   }
 

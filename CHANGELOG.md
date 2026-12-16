@@ -4,6 +4,12 @@ This file records each release of Keel, newest first.
 
 ---
 
+## 0.2.2
+
+This release changes the npm package to the scoped name `@shaungt1/keel-ai` after npm rejected the unscoped name as too similar to an existing package. The MCP Registry identity remains `io.github.shaungt1/keel`, and the command-line program remains `keel-ai`.
+
+---
+
 ## 0.2.1
 
 This release adds the verified publication pipeline described below.
@@ -32,4 +38,4 @@ This release rebuilt Keel as a neuro-symbolic MCP server for everyday chat. The 
 9. Receipts, a next-turn audit, and Claude Code Stop and PreToolUse hooks.
 10. Optional Streamable HTTP transport with a bearer token.
 11. Rate limiting.
-12. MIT License, the npm name `keel-ai`, and a registry listing in `server.json`.
+12. MIT License, the npm name `@shaungt1/keel-ai`, and a registry listing in `server.json`.

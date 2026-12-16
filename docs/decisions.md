@@ -220,11 +220,11 @@ This document records every significant design decision behind Keel. For each de
 
 ---
 
-## 19. Open source under the MIT License, published as `keel-ai`
+## 19. Open source under the MIT License, published as `@shaungt1/keel-ai`
 
-**Decision.** Keel is released under the MIT License. The npm package is `keel-ai`, because `keel` and `keel-mcp` were already taken. The registry name uses the GitHub-based namespace `io.github.<username>/keel`, left as a placeholder for the publisher to fill in.
+**Decision.** Keel is released under the MIT License. The npm package is `@shaungt1/keel-ai`, because the short unscoped names were unavailable or rejected by npm's similarity protection. The registry name is `io.github.shaungt1/keel`.
 
-**What it does.** Anyone can use, change and redistribute Keel with attribution, and install it with `npx -y keel-ai`.
+**What it does.** Anyone can use, change and redistribute Keel with attribution, and install it with `npx -y @shaungt1/keel-ai`.
 
 **Why.** An open licence invites contributions. A package name that was free on npm, with the neuro-symbolic purpose stated in the description and keywords, makes Keel findable.
 

@@ -6,7 +6,8 @@ const packageLock = readJson("package-lock.json");
 const server = readJson("server.json");
 const changelog = readFileSync("CHANGELOG.md", "utf8");
 const expectedName = "io.github.shaungt1/keel";
-const expectedRepository = "https://github.com/shaungt1/keel.git";
+const expectedPackageName = "@shaungt1/keel-ai";
+const expectedRepository = "git+https://github.com/shaungt1/keel.git";
 const errors = [];
 
 const requireEqual = (label, actual, expected) => {
@@ -16,9 +17,12 @@ const requireEqual = (label, actual, expected) => {
 };
 
 requireEqual("package.json mcpName", packageJson.mcpName, expectedName);
+requireEqual("package.json name", packageJson.name, expectedPackageName);
 requireEqual("server.json name", server.name, expectedName);
 requireEqual("package.json repository URL", packageJson.repository?.url, expectedRepository);
-requireEqual("server.json repository URL", server.repository?.url, expectedRepository.replace(/\.git$/, ""));
+requireEqual("package.json publish registry", packageJson.publishConfig?.registry, "https://registry.npmjs.org/");
+requireEqual("package.json publish access", packageJson.publishConfig?.access, "public");
+requireEqual("server.json repository URL", server.repository?.url, expectedRepository.replace(/^git\+/, "").replace(/\.git$/, ""));
 requireEqual("package-lock.json version", packageLock.version, packageJson.version);
 requireEqual("server.json version", server.version, packageJson.version);
 requireEqual("server.json npm package", server.packages?.[0]?.identifier, packageJson.name);

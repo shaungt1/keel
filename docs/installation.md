@@ -6,7 +6,7 @@ This document explains how to connect Keel to each common MCP host, how to confi
 
 ## Requirements
 
-Keel runs on Node.js 22 or newer, on macOS, Linux and Windows. It is published on npm as `keel-ai`, and running `keel-ai` with no arguments starts the MCP server on stdio. The examples below use `npx -y keel-ai`, which downloads the package on first use and runs it. To run a copy built from source instead, replace `npx -y keel-ai` with `node /absolute/path/to/keel/dist/index.js`.
+Keel runs on Node.js 22 or newer, on macOS, Linux and Windows. It is published on npm as `@shaungt1/keel-ai`, and running `keel-ai` with no arguments starts the MCP server on stdio. The examples below use `npx -y @shaungt1/keel-ai`, which downloads the package on first use and runs it. To run a copy built from source instead, replace `npx -y @shaungt1/keel-ai` with `node /absolute/path/to/keel/dist/index.js`.
 
 ---
 
@@ -19,7 +19,7 @@ Each host keeps its MCP servers in its own configuration. The entries below all 
 Run this in a terminal from your project folder:
 
 ```bash
-claude mcp add --transport stdio keel -- npx -y keel-ai
+claude mcp add --transport stdio keel -- npx -y @shaungt1/keel-ai
 ```
 
 The command stores the server in the local scope: this project, for you only, kept in `~/.claude.json`. Add `--scope project` to write it to `.mcp.json` in the project, which is shared through version control, or `--scope user` to make it available in all your projects. Every option must come before the server name, and the `--` separates Claude Code's options from the command that starts Keel.
@@ -31,7 +31,7 @@ Open Settings, then Developer, then Edit Config. The file is `~/Library/Applicat
 ```json
 {
   "mcpServers": {
-    "keel": { "command": "npx", "args": ["-y", "keel-ai"] }
+    "keel": { "command": "npx", "args": ["-y", "@shaungt1/keel-ai"] }
   }
 }
 ```
@@ -43,7 +43,7 @@ Create or edit `.vscode/mcp.json` in your workspace:
 ```json
 {
   "servers": {
-    "keel": { "type": "stdio", "command": "npx", "args": ["-y", "keel-ai"] }
+    "keel": { "type": "stdio", "command": "npx", "args": ["-y", "@shaungt1/keel-ai"] }
   }
 }
 ```
@@ -55,21 +55,21 @@ Create or edit `.cursor/mcp.json` in your project, or `~/.cursor/mcp.json` to us
 ```json
 {
   "mcpServers": {
-    "keel": { "command": "npx", "args": ["-y", "keel-ai"] }
+    "keel": { "command": "npx", "args": ["-y", "@shaungt1/keel-ai"] }
   }
 }
 ```
 
 ### Other hosts that start local servers
 
-Any MCP host that can start a stdio server needs only the command `npx` and the arguments `-y keel-ai`. To keep Keel's data somewhere other than the default folder, add an environment variable `KEEL_HOME` with an absolute path.
+Any MCP host that can start a stdio server needs only the command `npx` and the arguments `-y @shaungt1/keel-ai`. To keep Keel's data somewhere other than the default folder, add an environment variable `KEEL_HOME` with an absolute path.
 
 ### Hosts that connect by URL
 
 Start Keel's HTTP mode in a terminal:
 
 ```bash
-npx -y keel-ai http
+npx -y @shaungt1/keel-ai http
 ```
 
 It listens on `http://127.0.0.1:8787/mcp` by default; use `--port` and `--host` to change it. Every request must carry the header `Authorization: Bearer <token>`. The token is the text in the file `http-token` in Keel's home folder, created on first use. Two examples follow.
@@ -160,12 +160,12 @@ Set the environment variable named by `passwordEnv` in the environment that star
 ```json
 {
   "mcpServers": {
-    "keel": { "command": "npx", "args": ["-y", "keel-ai"], "env": { "KEEL_NEO4J_PASSWORD": "your-password" } }
+    "keel": { "command": "npx", "args": ["-y", "@shaungt1/keel-ai"], "env": { "KEEL_NEO4J_PASSWORD": "your-password" } }
   }
 }
 ```
 
-Run `npx -y keel-ai doctor` (with the same variable set) to confirm that Keel can reach the database. The Neo4j backend has not yet been tested against a live server, so reports from users are welcome.
+Run `npx -y @shaungt1/keel-ai doctor` (with the same variable set) to confirm that Keel can reach the database. The Neo4j backend has not yet been tested against a live server, so reports from users are welcome.
 
 ---
 
@@ -181,7 +181,7 @@ Write an adapter module as described in the document **The Conversation Knowledg
 
 ## Claude Code hooks
 
-The hooks turn Keel's receipts into gates in Claude Code. Run `npx -y keel-ai hooks` to print the settings, then add the printed `hooks` object to `.claude/settings.json` in your project, or to `~/.claude/settings.json` for every project. The text to add is:
+The hooks turn Keel's receipts into gates in Claude Code. Run `npx -y @shaungt1/keel-ai hooks` to print the settings, then add the printed `hooks` object to `.claude/settings.json` in your project, or to `~/.claude/settings.json` for every project. The text to add is:
 
 ```json
 {
@@ -189,11 +189,11 @@ The hooks turn Keel's receipts into gates in Claude Code. Run `npx -y keel-ai ho
     "PreToolUse": [
       {
         "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell",
-        "hooks": [{ "type": "command", "command": "npx -y -p keel-ai keel-ai-pretool-hook" }]
+        "hooks": [{ "type": "command", "command": "npx -y -p @shaungt1/keel-ai keel-ai-pretool-hook" }]
       }
     ],
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "npx -y -p keel-ai keel-ai-stop-hook" }] }
+      { "hooks": [{ "type": "command", "command": "npx -y -p @shaungt1/keel-ai keel-ai-stop-hook" }] }
     ]
   }
 }
@@ -212,10 +212,10 @@ The Stop hook runs after the reply has been shown, so it guarantees that every t
 
 Most problems fall into one of the cases below:
 
-1. **Keel does not appear in the host.** Restart the host completely and check the configuration file's syntax. Run `npx -y keel-ai doctor` in a terminal to see whether Keel starts. Claude Desktop writes MCP logs to `~/Library/Logs/Claude` on macOS and `%APPDATA%\Claude\logs` on Windows. Keel writes its own diagnostics to standard error, which hosts usually record in those logs.
+1. **Keel does not appear in the host.** Restart the host completely and check the configuration file's syntax. Run `npx -y @shaungt1/keel-ai doctor` in a terminal to see whether Keel starts. Claude Desktop writes MCP logs to `~/Library/Logs/Claude` on macOS and `%APPDATA%\Claude\logs` on Windows. Keel writes its own diagnostics to standard error, which hosts usually record in those logs.
 2. **"Session ... is unknown".** The model skipped `start`, or used a session id from another installation. It should call `start` again.
-3. **Rules are proposed but never enforced.** They are waiting for approval. Run `npx -y keel-ai rules --space <space>` to see their status, and `npx -y keel-ai approve --space <space>` to approve them.
-4. **The knowledge graph is "degraded".** `npx -y keel-ai doctor` shows the backend's error, such as a Neo4j server that cannot be reached or a missing password variable.
+3. **Rules are proposed but never enforced.** They are waiting for approval. Run `npx -y @shaungt1/keel-ai rules --space <space>` to see their status, and `npx -y @shaungt1/keel-ai approve --space <space>` to approve them.
+4. **The knowledge graph is "degraded".** `npx -y @shaungt1/keel-ai doctor` shows the backend's error, such as a Neo4j server that cannot be reached or a missing password variable.
 5. **"Keel is receiving more than N calls a minute".** Raise `limits.callsPerMinute` in `settings.json`.
 
 ---
