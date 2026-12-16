@@ -34,15 +34,9 @@ The workflow uses a GitHub-hosted runner, Node.js 24 and an OIDC-capable npm CLI
 
 ## One-time npm bootstrap
 
-npm requires the package to exist before its trusted publisher can be configured. For the first release only, the package owner signs in locally and publishes it:
+npm requires the package to exist before its trusted publisher can be configured. For the first release only, add a publish-capable granular token as the `NODE_AUTH_TOKEN` GitHub Actions repository secret, then push the version tag. The release workflow uses that token only when the package version does not already exist.
 
-```bash
-npm run build
-npm login
-npm publish --access public
-```
-
-Then configure the trusted publisher with the exact values above. New trusted-publisher configurations must complete their first successful OIDC publication within two days. The `files` field in `package.json` limits the package to the built code, the skill, the assets, the docs, the README, the licence and `server.json`.
+After the first npm publication, configure the trusted publisher with the exact values above and remove the GitHub Actions secret. New trusted-publisher configurations must complete their first successful OIDC publication within two days. The `files` field in `package.json` limits the package to the built code, the skill, the assets, the docs, the README, the licence and `server.json`.
 
 ---
 

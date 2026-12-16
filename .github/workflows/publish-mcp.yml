@@ -64,6 +64,8 @@ jobs:
       - name: Publish package to npm with OIDC
         if: steps.npm-state.outputs.published != 'true'
         run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NODE_AUTH_TOKEN }}
 
       - name: Verify npm package
         shell: bash
