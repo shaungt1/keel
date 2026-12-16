@@ -48,7 +48,7 @@
     "url": "https://github.com/shaungt1/keel.git"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "dependencies": {
     "@modelcontextprotocol/node": "^2.1.2",

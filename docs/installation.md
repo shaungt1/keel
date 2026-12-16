@@ -6,7 +6,7 @@ This document explains how to connect Keel to each common MCP host, how to confi
 
 ## Requirements
 
-Keel runs on Node.js 20 or newer, on macOS, Linux and Windows. It is published on npm as `keel-ai`, and running `keel-ai` with no arguments starts the MCP server on stdio. The examples below use `npx -y keel-ai`, which downloads the package on first use and runs it. To run a copy built from source instead, replace `npx -y keel-ai` with `node /absolute/path/to/keel/dist/index.js`.
+Keel runs on Node.js 22 or newer, on macOS, Linux and Windows. It is published on npm as `keel-ai`, and running `keel-ai` with no arguments starts the MCP server on stdio. The examples below use `npx -y keel-ai`, which downloads the package on first use and runs it. To run a copy built from source instead, replace `npx -y keel-ai` with `node /absolute/path/to/keel/dist/index.js`.
 
 ---
 

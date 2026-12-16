@@ -9,7 +9,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
   <img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-informational.svg" />
-  <img alt="Node 20 or newer" src="https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg" />
+  <img alt="Node 22 or newer" src="https://img.shields.io/badge/node-%3E%3D22-brightgreen.svg" />
   <a href="https://modelcontextprotocol.io"><img alt="MCP server" src="https://img.shields.io/badge/MCP-server-8A2BE2.svg" /></a>
 </p>
 
@@ -133,7 +133,7 @@ Each box in the second diagram is one of the methods named in the table further 
 
 ## Quick start
 
-Keel needs Node.js 20 or newer. The npm package is `keel-ai`, and running `keel-ai` with no arguments starts the MCP server on stdio. The snippets below register it with common hosts; each uses `npx`, which downloads and runs the package.
+Keel needs Node.js 22 or newer. The npm package is `keel-ai`, and running `keel-ai` with no arguments starts the MCP server on stdio. The snippets below register it with common hosts; each uses `npx`, which downloads and runs the package.
 
 **Claude Code** (from a terminal in your project):
 

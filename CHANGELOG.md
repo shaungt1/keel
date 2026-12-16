@@ -13,6 +13,7 @@ This release adds the verified publication pipeline described below.
 3. Validate tag, package, Registry and changelog versions before publishing.
 4. Verify the signed `mcp-publisher` release before execution.
 5. Make release reruns idempotent and normalize repository line endings for clean Windows checkouts.
+6. Declare Node.js 22 as the minimum supported runtime, matching the native database dependency.
 
 ---
 
